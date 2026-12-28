@@ -1,0 +1,489 @@
+@import "tailwindcss";
+
+@theme {
+  --color-obsidian: #0B110F;
+  --color-charcoal: #111815;
+  --color-charcoal-elevated: #161F1B;
+  --color-emerald-deep: #0E291F;
+  --color-emerald-table: #12382A;
+  --color-emerald-accent: #2EA374;
+  --color-gold: #D4AF37;
+  --color-gold-bright: #E8C966;
+  --color-gold-soft: #F3E2AB;
+  --color-gold-muted: #9E8330;
+  --color-ivory: #F2F0E8;
+  --color-parchment: #CFCBC0;
+  --color-sage-muted: #97A69F;
+
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: #0B110F;
+    color: #F2F0E8;
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: "Playfair Display", Georgia, serif;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+/* Smooth slide-up sheet transition */
+@keyframes sheet-enter {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-sheet {
+  animation: sheet-enter 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fade {
+  animation: fade-enter 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes winner-float {
+  0% {
+    opacity: 0;
+    transform: translateY(54px) scale(0.72) rotate(-7deg);
+  }
+  18% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1.18) rotate(0deg);
+  }
+  42% {
+    opacity: 1;
+    transform: translateY(-16px) scale(1.24) rotate(2deg);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1.2) rotate(-1.5deg);
+  }
+  85% {
+    opacity: 1;
+    transform: translateY(-14px) scale(1.25) rotate(1deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(-10px) scale(1.22) rotate(0deg);
+  }
+}
+
+@keyframes winner-slam {
+  0% {
+    opacity: 1;
+    transform: translateY(-10px) scale(1.22);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(10px) scale(0.94);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.58);
+  }
+}
+
+@keyframes winner-rays {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes winner-sparkle {
+  0%, 100% {
+    opacity: 0;
+    transform: scale(0.3) rotate(0deg);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.2) rotate(22deg);
+  }
+  75% {
+    opacity: 0.75;
+    transform: scale(0.85) rotate(45deg);
+  }
+}
+
+@keyframes winner-shockwave {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.45);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.8);
+  }
+}
+
+@keyframes winner-flash {
+  0% {
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.78;
+  }
+  60% {
+    opacity: 0.25;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.animate-winner-float {
+  animation: winner-float 2400ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-winner-slam {
+  animation: winner-slam 620ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.animate-winner-rays {
+  animation: winner-rays 6.5s linear infinite;
+}
+
+.animate-winner-sparkle {
+  animation: winner-sparkle 850ms ease-in-out infinite;
+}
+
+.animate-winner-shockwave {
+  animation: winner-shockwave 900ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-winner-flash {
+  animation: winner-flash 1200ms ease-out forwards;
+}
+
+/* Realistic 3D pine wood angled domino racks (atriles de madera pino) */
+.wood-rack-player {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 240, 200, 0.14) 0px,
+      rgba(255, 240, 200, 0.14) 2px,
+      rgba(128, 82, 28, 0.14) 2px,
+      rgba(128, 82, 28, 0.14) 6px
+    ),
+    linear-gradient(180deg, #E8C17F 0%, #D2A056 34%, #B57F39 74%, #8B5E24 100%);
+  border: 1px solid rgba(243, 226, 171, 0.6);
+  border-top: 2px solid #F5DAA6;
+  border-bottom: 8px solid #6E4718;
+  box-shadow:
+    inset 0 2px 3px rgba(255, 244, 214, 0.45),
+    inset 0 -10px 16px rgba(92, 59, 20, 0.48),
+    0 3px 0 #7B501D,
+    0 14px 26px rgba(0, 0, 0, 0.68);
+  transform: perspective(560px) rotateX(18deg);
+  transform-origin: center bottom;
+}
+
+.wood-rack-partner {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 240, 200, 0.14) 0px,
+      rgba(255, 240, 200, 0.14) 2px,
+      rgba(128, 82, 28, 0.15) 2px,
+      rgba(128, 82, 28, 0.15) 5px
+    ),
+    linear-gradient(180deg, #8B5E24 0%, #B27D38 28%, #D19E55 74%, #E8C17F 100%);
+  border: 1px solid rgba(243, 226, 171, 0.52);
+  border-bottom: 5px solid #6E4718;
+  box-shadow:
+    inset 0 -2px 3px rgba(255, 244, 214, 0.38),
+    inset 0 8px 12px rgba(92, 59, 20, 0.44),
+    0 8px 18px rgba(0, 0, 0, 0.6);
+  transform: perspective(380px) rotateX(-19deg);
+  transform-origin: center top;
+}
+
+.wood-rack-left {
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 240, 200, 0.14) 0px,
+      rgba(255, 240, 200, 0.14) 2px,
+      rgba(128, 82, 28, 0.15) 2px,
+      rgba(128, 82, 28, 0.15) 5px
+    ),
+    linear-gradient(90deg, #8B5E24 0%, #B27D38 38%, #D19E55 84%, #E8C17F 100%);
+  border: 1px solid rgba(243, 226, 171, 0.52);
+  border-right: 5px solid #6E4718;
+  box-shadow:
+    inset -2px 0 4px rgba(255, 244, 214, 0.36),
+    inset 7px 0 12px rgba(92, 59, 20, 0.42),
+    7px 6px 16px rgba(0, 0, 0, 0.55);
+  transform: perspective(350px) rotateY(22deg);
+  transform-origin: left center;
+}
+
+.wood-rack-right {
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 240, 200, 0.14) 0px,
+      rgba(255, 240, 200, 0.14) 2px,
+      rgba(128, 82, 28, 0.15) 2px,
+      rgba(128, 82, 28, 0.15) 5px
+    ),
+    linear-gradient(270deg, #8B5E24 0%, #B27D38 38%, #D19E55 84%, #E8C17F 100%);
+  border: 1px solid rgba(243, 226, 171, 0.52);
+  border-left: 5px solid #6E4718;
+  box-shadow:
+    inset 2px 0 4px rgba(255, 244, 214, 0.36),
+    inset -7px 0 12px rgba(92, 59, 20, 0.42),
+    -7px 6px 16px rgba(0, 0, 0, 0.55);
+  transform: perspective(350px) rotateY(-22deg);
+  transform-origin: right center;
+}
+
+.wood-rack-active {
+  border-color: #FFF0B8 !important;
+  box-shadow:
+    inset 0 2px 4px rgba(255, 244, 214, 0.48),
+    inset 0 -8px 14px rgba(92, 59, 20, 0.38),
+    0 0 22px rgba(243, 226, 171, 0.58),
+    0 12px 24px rgba(0, 0, 0, 0.64) !important;
+}
+
+/* 3D Carved Pine Wood Pool-Table Rail Frame (madera pino) */
+.table-rail-3d {
+  background:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 242, 205, 0.12) 0px,
+      rgba(255, 242, 205, 0.12) 2px,
+      rgba(115, 73, 24, 0.14) 2px,
+      rgba(115, 73, 24, 0.14) 8px
+    ),
+    linear-gradient(155deg, #E2B872 0%, #C48E44 45%, #8F6024 100%);
+  padding: 5px;
+  border: 1px solid rgba(243, 226, 171, 0.58);
+  box-shadow:
+    inset 0 1px 2px rgba(255, 245, 216, 0.48),
+    inset 0 -3px 6px rgba(84, 52, 16, 0.58),
+    0 16px 34px rgba(0, 0, 0, 0.68),
+    0 0 0 1px rgba(0, 0, 0, 0.72);
+}
+
+@media (min-width: 640px) {
+  .table-rail-3d {
+    padding: 8px;
+  }
+}
+
+.table-felt-3d {
+  box-shadow:
+    inset 0 8px 22px rgba(0, 0, 0, 0.58),
+    inset 0 -6px 18px rgba(0, 0, 0, 0.45),
+    inset 8px 0 18px rgba(0, 0, 0, 0.4),
+    inset -8px 0 18px rgba(0, 0, 0, 0.4);
+}
+
+.board-perspective-3d {
+  perspective: 980px;
+}
+
+.board-plane-3d {
+  transform: rotateX(4.5deg);
+  transform-style: preserve-3d;
+  transform-origin: center center;
+}
+
+/* 3D extruded tile depth */
+.domino-3d-ivory {
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 42%),
+    linear-gradient(160deg, #FCF8EF 0%, #EFE8D4 58%, #DDD2B6 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset -1px -1px 0 rgba(130, 114, 80, 0.35),
+    0 3px 0 #C5B996,
+    0 4px 0 #9D906F,
+    0 7px 11px rgba(0, 0, 0, 0.52);
+}
+
+.domino-3d-obsidian {
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 44%),
+    linear-gradient(160deg, #2B3330 0%, #151A18 58%, #090C0B 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.2),
+    inset -1px -1px 0 rgba(0, 0, 0, 0.7),
+    0 3px 0 #0B0F0E,
+    0 4px 0 #040605,
+    0 7px 12px rgba(0, 0, 0, 0.68);
+}
+
+.domino-3d-board-ivory {
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 40%),
+    linear-gradient(160deg, #FCF8EF 0%, #ECE4CE 65%, #D9CEB1 100%);
+  box-shadow:
+    inset 0 0.8px 0 rgba(255, 255, 255, 0.85),
+    0 2px 0 #BFB28D,
+    0 3px 0 #8E8262,
+    0 5px 8px rgba(0, 0, 0, 0.48);
+}
+
+.domino-3d-board-obsidian {
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 42%),
+    linear-gradient(160deg, #2A332F 0%, #141917 65%, #080B0A 100%);
+  box-shadow:
+    inset 0 0.8px 0 rgba(255, 255, 255, 0.22),
+    0 2px 0 #0A0D0C,
+    0 3px 0 #040504,
+    0 5px 9px rgba(0, 0, 0, 0.65);
+}
+
+@keyframes tile-drop-3d {
+  0% {
+    opacity: 0;
+    transform: translateZ(34px) translateY(-10px) scale(1.16);
+  }
+  70% {
+    opacity: 1;
+    transform: translateZ(0px) translateY(1px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateZ(0px) translateY(0px) scale(1);
+  }
+}
+
+.animate-tile-drop-3d {
+  animation: tile-drop-3d 260ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Tactile 3D elevated cards and buttons for the app shell */
+.card-3d {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 10px 24px rgba(0, 0, 0, 0.45);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms ease;
+}
+
+.card-3d:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(243, 226, 171, 0.16),
+    0 16px 32px rgba(0, 0, 0, 0.56);
+}
+
+.btn-3d-gold {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 214, 0.65),
+    0 3px 0 #9E8330,
+    0 8px 16px rgba(0, 0, 0, 0.45);
+  transition: transform 110ms ease, box-shadow 110ms ease, background-color 150ms ease;
+}
+
+.btn-3d-gold:active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 214, 0.45),
+    0 1px 0 #9E8330,
+    0 3px 8px rgba(0, 0, 0, 0.45);
+}
+
+@keyframes emote-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.55);
+  }
+  14% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.08);
+  }
+  26% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  78% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.9);
+  }
+}
+
+.animate-emote-pop {
+  animation: emote-pop 2600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-sheet,
+  .animate-fade,
+  .animate-winner-float,
+  .animate-winner-slam,
+  .animate-winner-rays,
+  .animate-winner-sparkle,
+  .animate-winner-shockwave,
+  .animate-winner-flash,
+  .animate-tile-drop-3d,
+  .animate-emote-pop {
+    animation: none !important;
+  }
+  .board-plane-3d {
+    transform: none !important;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Subtle dark scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0B110F;
+}
+::-webkit-scrollbar-thumb {
+  background: #23332C;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #354E43;
+}

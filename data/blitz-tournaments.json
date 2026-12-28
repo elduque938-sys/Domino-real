@@ -1,0 +1,42 @@
+{
+  "tournaments": [
+    {
+      "id": "trn-seed-esmeralda",
+      "code": "TRN-ESM4",
+      "name": "Copa Relámpago Esmeralda",
+      "hostClientId": "system-club",
+      "hostName": "Club Real Esmeralda",
+      "clubId": "club-real-esmeralda",
+      "clubName": "Club Real Esmeralda",
+      "mode": "parejas",
+      "targetScore": 50,
+      "size": 4,
+      "prizeCoins": 500,
+      "prizeLabel": "500 Monedas + Corona Relámpago",
+      "status": "open",
+      "participants": [
+        {
+          "id": "tbot-carlos",
+          "name": "Carlos Mendoza",
+          "avatarUrl": "/src/assets/images/avatar_carlos_1798481808693.jpg",
+          "countryCode": "VE",
+          "elo": 1796,
+          "isBot": true
+        },
+        {
+          "id": "tbot-elena",
+          "name": "Elena Vega",
+          "avatarUrl": "/src/assets/images/avatar_elena_1798481808903.jpg",
+          "countryCode": "ES",
+          "elo": 1764,
+          "isBot": true
+        }
+      ],
+      "rounds": [],
+      "winnerId": null,
+      "winnerName": null,
+      "createdAt": 1798481690843,
+      "updatedAt": 1798481690843
+    }
+  ]
+}

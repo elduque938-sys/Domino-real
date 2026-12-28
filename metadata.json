@@ -1,0 +1,6 @@
+{
+  "name": "Dominó Real",
+  "description": "Club móvil de dominó con campeonatos semanales, tabla de posiciones en vivo, premios, tienda de artículos de lujo y perfil de jugador.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
