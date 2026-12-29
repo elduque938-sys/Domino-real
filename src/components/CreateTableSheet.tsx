@@ -22,6 +22,8 @@ export interface TableConfig {
   clubId: string;
   isPrivate: boolean;
   mandatoryDoubleSix: boolean;
+  chatEnabled: boolean;
+  emotesEnabled: boolean;
   code: string;
 }
 
@@ -31,6 +33,7 @@ interface CreateTableSheetProps {
   activeClubId: string;
   onClose: () => void;
   onLaunchTable: (config: TableConfig) => void;
+  onCreateOnlineTable: (config: TableConfig) => void;
   onNotify: (message: string, type?: 'success' | 'error') => void;
 }
 
@@ -45,6 +48,7 @@ export function CreateTableSheet({
   activeClubId,
   onClose,
   onLaunchTable,
+  onCreateOnlineTable,
   onNotify,
 }: CreateTableSheetProps) {
   const firstName = profile.name.split(' ')[0] || 'Jugador';
@@ -55,6 +59,8 @@ export function CreateTableSheet({
   const [clubId, setClubId] = useState(activeClubId);
   const [isPrivate, setIsPrivate] = useState(false);
   const [mandatoryDoubleSix, setMandatoryDoubleSix] = useState(true);
+  const [chatEnabled, setChatEnabled] = useState(true);
+  const [emotesEnabled, setEmotesEnabled] = useState(true);
   const [code] = useState(generateTableCode);
   const [copied, setCopied] = useState(false);
 
@@ -73,11 +79,13 @@ export function CreateTableSheet({
       `Modalidad: ${modeLabel} · Meta ${targetScore} puntos`,
       `Reglas: ${leadLabel} · Tranca activa`,
       privacyLabel,
+      `Chat: ${chatEnabled ? 'activado' : 'desactivado'}`,
+      `Emoticones: ${emotesEnabled ? 'activados' : 'desactivados'}`,
       appUrl ? `Entra aquí: ${appUrl}` : '',
     ]
       .filter(Boolean)
       .join('\n');
-  }, [name, firstName, selectedClub, mode, targetScore, isPrivate, mandatoryDoubleSix, code, appUrl]);
+  }, [name, firstName, selectedClub, mode, targetScore, isPrivate, mandatoryDoubleSix, chatEnabled, emotesEnabled, code, appUrl]);
 
   const encodedText = encodeURIComponent(inviteText);
   const encodedUrl = encodeURIComponent(appUrl || 'https://domino-real.app');
@@ -147,6 +155,8 @@ export function CreateTableSheet({
     clubId,
     isPrivate,
     mandatoryDoubleSix,
+    chatEnabled,
+    emotesEnabled,
     code,
   };
 
@@ -307,11 +317,62 @@ export function CreateTableSheet({
             </button>
           </div>
 
+          {/* Table Communication Settings */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div className="rounded-xl bg-[#0B110F] border border-white/10 px-3.5 py-3 flex items-center justify-between gap-3">
+              <div>
+                <p className="text-xs sm:text-sm font-medium text-[#F2F0E8]">Chat en mesa</p>
+                <p className="text-[11px] text-[#97A69F]">
+                  Permitir mensajes entre jugadores
+                </p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={chatEnabled}
+                onClick={() => setChatEnabled((prev) => !prev)}
+                className={`relative w-11 h-6 rounded-full transition-colors shrink-0 cursor-pointer ${
+                  chatEnabled ? 'bg-[#D4AF37]' : 'bg-[#23332C]'
+                }`}
+              >
+                <span
+                  className={`block w-4 h-4 rounded-full bg-[#0B110F] transition-transform ${
+                    chatEnabled ? 'translate-x-6' : 'translate-x-1'
+                  }`}
+                />
+              </button>
+            </div>
+
+            <div className="rounded-xl bg-[#0B110F] border border-white/10 px-3.5 py-3 flex items-center justify-between gap-3">
+              <div>
+                <p className="text-xs sm:text-sm font-medium text-[#F2F0E8]">Emoticones</p>
+                <p className="text-[11px] text-[#97A69F]">
+                  Permitir emoticones divertidos
+                </p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={emotesEnabled}
+                onClick={() => setEmotesEnabled((prev) => !prev)}
+                className={`relative w-11 h-6 rounded-full transition-colors shrink-0 cursor-pointer ${
+                  emotesEnabled ? 'bg-[#D4AF37]' : 'bg-[#23332C]'
+                }`}
+              >
+                <span
+                  className={`block w-4 h-4 rounded-full bg-[#0B110F] transition-transform ${
+                    emotesEnabled ? 'translate-x-6' : 'translate-x-1'
+                  }`}
+                />
+              </button>
+            </div>
+          </div>
+
           {/* Quick Social Preview Row */}
           <div className="pt-1 flex flex-col gap-2.5">
             <button
               type="button"
-              onClick={() => setStep('invite')}
+              onClick={() => onCreateOnlineTable(currentConfig)}
               className="w-full min-h-[48px] rounded-xl bg-[#D4AF37] hover:bg-[#E8C966] text-sm font-bold text-[#0B110F] inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
             >
               <Share2 className="w-4 h-4" />
@@ -347,6 +408,10 @@ export function CreateTableSheet({
             <p className="text-[11px] text-[#97A69F]">
               {isPrivate ? 'Privada con código' : 'Abierta al club'} ·{' '}
               {mandatoryDoubleSix ? 'Salida 6-6 obligatoria' : 'Salida libre'} · Tranca activa
+            </p>
+            <p className="text-[11px] text-[#97A69F]">
+              Chat {chatEnabled ? 'activado' : 'desactivado'} · Emoticones{' '}
+              {emotesEnabled ? 'activados' : 'desactivados'}
             </p>
           </div>
 

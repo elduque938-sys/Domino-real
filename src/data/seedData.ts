@@ -436,6 +436,8 @@ export const INITIAL_STATE: AppState = {
   preferences: {
     soundEnabled: true,
     fullTableHeaders: false,
+    chatEnabled: true,
+    emotesEnabled: true,
   },
 };
 

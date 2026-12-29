@@ -135,6 +135,8 @@ export interface OnlineRankingEntry {
 export interface AppPreferences {
   soundEnabled: boolean;
   fullTableHeaders: boolean;
+  chatEnabled: boolean;
+  emotesEnabled: boolean;
 }
 
 export interface AppState {

@@ -8,8 +8,10 @@ import {
   ChevronLeft,
   Copy,
   Crown,
+  MessageCircle,
   Play,
   RotateCcw,
+  Send,
   Share2,
   Trophy,
   Wifi,
@@ -33,6 +35,7 @@ import {
 import { getCountryByCode } from '../data/countries';
 import { ASSETS, formatEffectiveness } from '../data/seedData';
 import { getOrCreateClientId } from '../utils/clientId';
+import { containsChatNumber } from '../utils/chatValidation';
 import { playEmoteSound, playWinningFanfare } from '../utils/audio';
 import { DominoBackStack, DominoTileView } from './DominoTileView';
 import { DominoBoardChain } from './DominoBoardChain';
@@ -76,6 +79,8 @@ interface OnlineRoomView {
   targetScore: number;
   mandatoryDoubleSix: boolean;
   isPrivate: boolean;
+  chatEnabled: boolean;
+  emotesEnabled: boolean;
   clubId: string;
   clubName: string;
   status: 'waiting' | 'playing' | 'hand_over' | 'match_over';
@@ -94,6 +99,16 @@ interface OnlineRoomView {
   statusMessage: string;
   handResolution: HandResolution | null;
   matchWinner: MatchWinner | null;
+  chatMessages: ChatMessage[];
+}
+
+interface ChatMessage {
+  id: string;
+  seat: SeatIndex;
+  clientId: string;
+  name: string;
+  text: string;
+  at: number;
 }
 
 interface WinningFinaleState {
@@ -106,6 +121,8 @@ interface OnlineGameViewProps {
   userProfile: UserProfile;
   equippedTilesId: string;
   soundEnabled?: boolean;
+  chatEnabled?: boolean;
+  emotesEnabled?: boolean;
   onExit: () => void;
   onNotify?: (message: string, type?: 'success' | 'error') => void;
   onMatchComplete: (payload: {
@@ -123,6 +140,8 @@ export function OnlineGameView({
   userProfile,
   equippedTilesId,
   soundEnabled = true,
+  chatEnabled = true,
+  emotesEnabled = true,
   onExit,
   onNotify,
   onMatchComplete,
@@ -140,6 +159,9 @@ export function OnlineGameView({
   const [inspectedPlayer, setInspectedPlayer] = useState<OnlinePlayerView | null>(null);
   const [winningFinale, setWinningFinale] = useState<WinningFinaleState | null>(null);
   const [holdOverlay, setHoldOverlay] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [chatText, setChatText] = useState('');
+  const chatEndRef = useRef<HTMLDivElement | null>(null);
 
   const wsRef = useRef<WebSocket | null>(null);
   const activeCodeRef = useRef<string | null>(launch.action === 'join' ? launch.code ?? null : null);
@@ -157,6 +179,7 @@ export function OnlineGameView({
   soundEnabledRef.current = soundEnabled;
 
   const showEmote = useCallback((seatIdx: number, emote: GameEmote) => {
+    if (!emotesEnabled) return;
     playEmoteSound(emote.id, soundEnabledRef.current);
     const nonce = Date.now() + Math.random();
     setSeatEmotes((prev) => ({ ...prev, [seatIdx]: { emote, nonce } }));
@@ -171,7 +194,7 @@ export function OnlineGameView({
         return copy;
       });
     }, 2650);
-  }, []);
+  }, [emotesEnabled]);
 
   const clearFinaleTimers = useCallback(() => {
     finaleTimersRef.current.forEach((id) => window.clearTimeout(id));
@@ -227,6 +250,8 @@ export function OnlineGameView({
               targetScore: launch.targetScore ?? 100,
               isPrivate: Boolean(launch.isPrivate),
               mandatoryDoubleSix: launch.mandatoryDoubleSix !== false,
+              chatEnabled: launch.chatEnabled !== false,
+              emotesEnabled: launch.emotesEnabled !== false,
               clubId: launch.clubId,
               clubName: launch.clubName,
               ...identityPayload,
@@ -313,6 +338,21 @@ export function OnlineGameView({
   useEffect(() => {
     setSelectedTileId(null);
   }, [room?.handNumber, room?.currentTurn, room?.status]);
+
+  useEffect(() => {
+    if (chatOpen) {
+      chatEndRef.current?.scrollIntoView({ block: 'end', behavior: 'smooth' });
+    }
+  }, [chatOpen, room?.chatMessages.length]);
+
+  const handleSendChat = (event: React.FormEvent) => {
+    event.preventDefault();
+    const text = chatText.replace(/\s+/g, ' ').trim();
+    if (!text || !room) return;
+    if (containsChatNumber(text)) return;
+    sendMsg({ type: 'room:chat', text });
+    setChatText('');
+  };
 
   // Compute viewer-relative match result & record once per match
   const viewerMatchResult = useMemo(() => {
@@ -715,6 +755,20 @@ export function OnlineGameView({
         )}
 
         <div className="inline-flex items-center gap-1.5 text-[10px] font-mono text-[#CFCBC0] shrink-0">
+          {room.chatEnabled && chatEnabled && (
+            <button
+              type="button"
+              onClick={() => setChatOpen((open) => !open)}
+              className={`min-h-[34px] min-w-[34px] rounded-lg border inline-flex items-center justify-center cursor-pointer transition-colors ${
+                chatOpen
+                  ? 'bg-[#D4AF37] border-[#F3E2AB] text-[#0B110F]'
+                  : 'bg-[#0E291F] border-[#D4AF37]/40 text-[#F3E2AB] hover:bg-[#12382A]'
+              }`}
+              aria-label="Abrir chat de la mesa"
+            >
+              <MessageCircle className="w-4 h-4" />
+            </button>
+          )}
           {room.status !== 'waiting' && (
             <button
               type="button"
@@ -852,6 +906,20 @@ export function OnlineGameView({
 
             {errorMsg && (
               <p className="text-xs text-[#F8B4B4] text-center">{errorMsg}</p>
+            )}
+
+            {room.emotesEnabled && emotesEnabled && (
+              <div className="flex items-center justify-center gap-2">
+                <span className="text-xs text-[#97A69F]">Emoticones</span>
+                <EmotePickerButton
+                  soundEnabled={soundEnabled}
+                  onSend={(emote) => {
+                    lastLocalEmoteRef.current = { id: emote.id, at: Date.now() };
+                    showEmote(mySeat, emote);
+                    sendMsg({ type: 'room:emote', emoteId: emote.id });
+                  }}
+                />
+              </div>
             )}
 
             {room.isHost ? (
@@ -994,14 +1062,16 @@ export function OnlineGameView({
                 </p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <EmotePickerButton
-                  soundEnabled={soundEnabled}
-                  onSend={(emote) => {
-                    lastLocalEmoteRef.current = { id: emote.id, at: Date.now() };
-                    showEmote(mySeat, emote);
-                    sendMsg({ type: 'room:emote', emoteId: emote.id });
-                  }}
-                />
+                {room.emotesEnabled && emotesEnabled && (
+                  <EmotePickerButton
+                    soundEnabled={soundEnabled}
+                    onSend={(emote) => {
+                      lastLocalEmoteRef.current = { id: emote.id, at: Date.now() };
+                      showEmote(mySeat, emote);
+                      sendMsg({ type: 'room:emote', emoteId: emote.id });
+                    }}
+                  />
+                )}
                 <span className="text-[11px] font-mono tabular-nums text-[#97A69F] shrink-0">
                   {room.myHand.length} fichas
                 </span>
@@ -1092,6 +1162,91 @@ export function OnlineGameView({
             </div>
           </div>
         </div>
+      )}
+
+      {chatOpen && room.chatEnabled && chatEnabled && (
+        <aside
+          className="fixed z-[70] left-2 right-2 bottom-2 sm:left-auto sm:right-3 sm:bottom-3 sm:w-[340px] h-[min(420px,55vh)] rounded-2xl overflow-hidden bg-[#0B110F]/98 border border-[#D4AF37]/35 shadow-2xl flex flex-col"
+          aria-label="Chat de la mesa"
+        >
+          <div className="h-12 px-3 border-b border-white/10 flex items-center justify-between shrink-0">
+            <div>
+              <p className="text-sm font-bold text-[#F3E2AB]">Chat de la mesa</p>
+              <p className="text-[10px] text-[#97A69F]">Solo los jugadores de esta sala</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setChatOpen(false)}
+              className="w-8 h-8 rounded-lg bg-white/6 hover:bg-white/10 text-[#CFCBC0] inline-flex items-center justify-center cursor-pointer"
+              aria-label="Cerrar chat"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="flex-1 overflow-y-auto px-3 py-3 space-y-2.5">
+            {(!room.chatMessages || room.chatMessages.length === 0) ? (
+              <p className="text-xs text-[#97A69F] text-center py-8">
+                No hay mensajes todavía. Escribe al grupo.
+              </p>
+            ) : (
+              room.chatMessages.map((message) => {
+                const isMine = message.clientId === clientId;
+                const time = new Date(message.at).toLocaleTimeString([], {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                });
+                return (
+                  <div
+                    key={message.id}
+                    className={`flex flex-col ${isMine ? 'items-end' : 'items-start'}`}
+                  >
+                    <p className="text-[10px] text-[#97A69F] mb-0.5 px-1">
+                      {isMine ? 'Tú' : message.name.split(' ')[0]} · {time}
+                    </p>
+                    <p
+                      className={`max-w-[85%] break-words px-3 py-2 rounded-xl text-sm whitespace-pre-wrap ${
+                        isMine
+                          ? 'bg-[#D4AF37] text-[#0B110F] rounded-br-sm'
+                          : 'bg-[#12382A] text-[#F2F0E8] border border-[#D4AF37]/20 rounded-bl-sm'
+                      }`}
+                    >
+                      {message.text}
+                    </p>
+                  </div>
+                );
+              })
+            )}
+            <div ref={chatEndRef} />
+          </div>
+
+          <form onSubmit={handleSendChat} className="p-2 border-t border-white/10 flex gap-2 shrink-0">
+            <input
+              type="text"
+              value={chatText}
+              onChange={(event) => setChatText(event.target.value)}
+              maxLength={500}
+              autoComplete="off"
+              enterKeyHint="send"
+              placeholder="Escribe un mensaje sin números…"
+              className="flex-1 min-w-0 min-h-[42px] px-3 rounded-xl bg-[#111815] border border-white/12 text-sm text-[#F2F0E8] placeholder:text-[#97A69F]/70 focus:outline-none focus:border-[#D4AF37]"
+              aria-label="Mensaje para el chat"
+            />
+            <button
+              type="submit"
+              disabled={!chatText.trim() || containsChatNumber(chatText)}
+              className="w-[42px] h-[42px] rounded-xl bg-[#D4AF37] hover:bg-[#E8C966] disabled:opacity-40 disabled:cursor-not-allowed text-[#0B110F] inline-flex items-center justify-center cursor-pointer"
+              aria-label="Enviar mensaje"
+            >
+              <Send className="w-4 h-4" />
+            </button>
+          </form>
+          {containsChatNumber(chatText) && (
+            <p className="px-3 pb-2 text-[11px] text-[#F8B4B4]">
+              No se permiten cifras ni números escritos con palabras.
+            </p>
+          )}
+        </aside>
       )}
 
       {/* Suspended Winning Last Tile Finale */}

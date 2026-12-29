@@ -1,4 +1,5 @@
 import express from 'express';
+import fs from 'fs';
 import http from 'http';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -41,6 +42,7 @@ import {
   recordTournamentMatchResult,
   startTournament,
 } from './server/tournamentsStore.ts';
+import { containsChatNumber } from './src/utils/chatValidation.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -66,6 +68,8 @@ interface RoomState {
   targetScore: number;
   mandatoryDoubleSix: boolean;
   isPrivate: boolean;
+  chatEnabled: boolean;
+  emotesEnabled: boolean;
   clubId: string;
   clubName: string;
   status: 'waiting' | 'playing' | 'hand_over' | 'match_over';
@@ -84,8 +88,18 @@ interface RoomState {
   handResolution: HandResolution | null;
   matchWinner: MatchWinner | null;
   matchStatsRecorded: boolean;
+  chatMessages: ChatMessage[];
   updatedAt: number;
   botTimer: NodeJS.Timeout | null;
+}
+
+interface ChatMessage {
+  id: string;
+  seat: SeatIndex;
+  clientId: string;
+  name: string;
+  text: string;
+  at: number;
 }
 
 interface WsClientMeta {
@@ -178,6 +192,8 @@ function buildPersonalizedView(room: RoomState, viewerClientId: string) {
     targetScore: room.targetScore,
     mandatoryDoubleSix: room.mandatoryDoubleSix,
     isPrivate: room.isPrivate,
+    chatEnabled: room.chatEnabled,
+    emotesEnabled: room.emotesEnabled,
     clubId: room.clubId,
     clubName: room.clubName,
     status: room.status,
@@ -236,6 +252,7 @@ function buildPersonalizedView(room: RoomState, viewerClientId: string) {
     statusMessage: room.statusMessage,
     handResolution: room.handResolution,
     matchWinner: room.matchWinner,
+    chatMessages: room.chatMessages,
   };
 }
 
@@ -687,6 +704,8 @@ async function startServer() {
           : 100;
         const isPrivate = Boolean(msg.isPrivate);
         const mandatoryDoubleSix = msg.mandatoryDoubleSix !== false;
+        const chatEnabled = msg.chatEnabled !== false;
+        const emotesEnabled = msg.emotesEnabled !== false;
         const clubId = String(msg.clubId || 'club-real-esmeralda');
         const clubName = String(msg.clubName || 'Club Real Esmeralda').slice(0, 48);
         const roomName =
@@ -703,6 +722,8 @@ async function startServer() {
           targetScore,
           mandatoryDoubleSix,
           isPrivate,
+          chatEnabled,
+          emotesEnabled,
           clubId,
           clubName,
           status: 'waiting',
@@ -735,6 +756,7 @@ async function startServer() {
           handResolution: null,
           matchWinner: null,
           matchStatsRecorded: false,
+          chatMessages: [],
           updatedAt: Date.now(),
           botTimer: null,
         };
@@ -871,7 +893,38 @@ async function startServer() {
         return;
       }
 
+      if (type === 'room:chat' && seatIdx >= 0) {
+        if (!room.chatEnabled) return;
+        const text = String(msg.text || '').replace(/\s+/g, ' ').trim().slice(0, 500);
+        if (!text) return;
+        if (containsChatNumber(text)) {
+          safeSend(ws, { type: 'error', message: 'No se permiten cifras ni números escritos con palabras.' });
+          return;
+        }
+        const lastAt = (ws as unknown as { __lastChatAt?: number }).__lastChatAt ?? 0;
+        const now = Date.now();
+        if (now - lastAt < 350) return;
+        (ws as unknown as { __lastChatAt?: number }).__lastChatAt = now;
+
+        const player = room.players[seatIdx];
+        if (!player) return;
+        room.chatMessages.push({
+          id: `${now}-${meta.clientId}`,
+          seat: seatIdx as SeatIndex,
+          clientId: meta.clientId,
+          name: player.name,
+          text,
+          at: now,
+        });
+        if (room.chatMessages.length > 100) {
+          room.chatMessages.splice(0, room.chatMessages.length - 100);
+        }
+        broadcastRoom(room);
+        return;
+      }
+
       if (type === 'room:emote' && seatIdx >= 0) {
+        if (!room.emotesEnabled) return;
         const allowed = new Set([
           'bien',
           'jaja',
@@ -957,9 +1010,21 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(__dirname, 'dist');
-    app.use(express.static(distPath));
+    app.use(
+      express.static(distPath, {
+        index: false,
+        setHeaders(res, filePath) {
+          if (filePath.endsWith('.html')) {
+            res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+          }
+        },
+      })
+    );
     app.get('*', (_req, res) => {
-      res.sendFile(path.join(distPath, 'index.html'));
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+      res.removeHeader('ETag');
+      res.type('html');
+      res.end(fs.readFileSync(path.join(distPath, 'index.html'), 'utf8'));
     });
   }
 

@@ -39,25 +39,71 @@ import {
   ToastBanner,
 } from './components/Sheets';
 
-const STORAGE_KEY = 'domino-real-state-v1';
+const STORAGE_KEY = 'domino-real-state-v2';
+const LEGACY_STORAGE_KEY = 'domino-real-state-v1';
 
 function loadInitialState(): AppState {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw =
+      window.localStorage.getItem(STORAGE_KEY) ??
+      window.localStorage.getItem(LEGACY_STORAGE_KEY);
     if (!raw) return INITIAL_STATE;
     const parsed = JSON.parse(raw) as AppState;
     if (!parsed || !Array.isArray(parsed.clubs) || parsed.clubs.length === 0) {
       return INITIAL_STATE;
     }
+
+    const mergedClubs = parsed.clubs.map((savedClub) => {
+      const latestClub = INITIAL_STATE.clubs.find((club) => club.id === savedClub.id);
+      if (!latestClub) return savedClub;
+
+      const latestMembers = latestClub.members.map((latestMember) => {
+        const savedMember = savedClub.members.find((member) => member.id === latestMember.id);
+        return savedMember ? { ...latestMember, ...savedMember } : latestMember;
+      });
+      const latestMemberIds = new Set(latestClub.members.map((member) => member.id));
+      const customMembers = savedClub.members.filter((member) => !latestMemberIds.has(member.id));
+
+      return {
+        ...latestClub,
+        ...savedClub,
+        members: [...latestMembers, ...customMembers],
+      };
+    });
+
+    for (const latestClub of INITIAL_STATE.clubs) {
+      if (!mergedClubs.some((club) => club.id === latestClub.id)) {
+        mergedClubs.push(latestClub);
+      }
+    }
+
+    const savedMatches = Array.isArray(parsed.matches) ? parsed.matches : [];
+    const matchesById = new Map(
+      [...INITIAL_STATE.matches, ...savedMatches].map((match) => [match.id, match])
+    );
+    const mergedMatches = Array.from(matchesById.values()).sort(
+      (a, b) => b.timestamp - a.timestamp
+    );
+
     return {
       ...parsed,
       profile: {
         ...INITIAL_STATE.profile,
         ...parsed.profile,
+        equippedItems: {
+          ...INITIAL_STATE.profile.equippedItems,
+          ...parsed.profile?.equippedItems,
+        },
         countryCode: parsed.profile?.countryCode || 'VE',
         friendIds: Array.isArray(parsed.profile?.friendIds)
           ? parsed.profile.friendIds
           : INITIAL_STATE.profile.friendIds,
+      },
+      clubs: mergedClubs,
+      matches: mergedMatches.slice(0, 20),
+      preferences: {
+        ...INITIAL_STATE.preferences,
+        ...parsed.preferences,
       },
     };
   } catch {
@@ -115,12 +161,10 @@ export default function App() {
       const roomCode = params.get('sala');
       const tournamentCode = params.get('torneo');
       if (roomCode && roomCode.trim().length >= 4) {
-        setOnlineLobby({
-          open: true,
-          tab: 'salas',
-          scope: 'world',
-          roomCode: roomCode.toUpperCase().trim(),
-        });
+        const code = roomCode.toUpperCase().trim();
+        setOnlineLaunch({ action: 'join', code });
+        triggerGameSplash('Entrando a la mesa invitada…');
+        window.history.replaceState({}, '', window.location.pathname);
       } else if (tournamentCode && tournamentCode.trim().length >= 4) {
         setBlitzOpen({
           open: true,
@@ -605,6 +649,7 @@ export default function App() {
     setState(INITIAL_STATE);
     try {
       window.localStorage.removeItem(STORAGE_KEY);
+      window.localStorage.removeItem(LEGACY_STORAGE_KEY);
     } catch {
       // Ignore
     }
@@ -773,6 +818,22 @@ export default function App() {
           activeClubId={activeClub.id}
           onClose={() => setCreateTableOpen(false)}
           onNotify={notify}
+          onCreateOnlineTable={(cfg) => {
+            setCreateTableOpen(false);
+            setOnlineLaunch({
+              action: 'create',
+              name: cfg.name,
+              mode: cfg.mode,
+              targetScore: cfg.targetScore,
+              isPrivate: cfg.isPrivate,
+              mandatoryDoubleSix: cfg.mandatoryDoubleSix,
+              chatEnabled: cfg.chatEnabled,
+              emotesEnabled: cfg.emotesEnabled,
+              clubId: cfg.clubId,
+              clubName: state.clubs.find((club) => club.id === cfg.clubId)?.name,
+            });
+            triggerGameSplash('Creando mesa online…');
+          }}
           onLaunchTable={(cfg) => {
             setCreateTableOpen(false);
             setLaunchedTable(cfg);
@@ -862,6 +923,8 @@ export default function App() {
           userProfile={state.profile}
           equippedTilesId={state.profile.equippedItems.tiles}
           soundEnabled={state.preferences.soundEnabled}
+          chatEnabled={state.preferences.chatEnabled}
+          emotesEnabled={state.preferences.emotesEnabled}
           onExit={() => setOnlineLaunch(null)}
           onNotify={notify}
           onMatchComplete={handleBotMatchComplete}

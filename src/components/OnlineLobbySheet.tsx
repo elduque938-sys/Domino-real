@@ -24,6 +24,8 @@ export interface OnlineLaunchRequest {
   targetScore?: number;
   isPrivate?: boolean;
   mandatoryDoubleSix?: boolean;
+  chatEnabled?: boolean;
+  emotesEnabled?: boolean;
   clubId?: string;
   clubName?: string;
 }
@@ -69,6 +71,8 @@ export function OnlineLobbySheet({
   const [clubId, setClubId] = useState(activeClubId);
   const [isPrivate, setIsPrivate] = useState(false);
   const [mandatoryDoubleSix, setMandatoryDoubleSix] = useState(true);
+  const [chatEnabled, setChatEnabled] = useState(true);
+  const [emotesEnabled, setEmotesEnabled] = useState(true);
 
   const fetchRooms = useCallback(async () => {
     setLoading(true);
@@ -110,6 +114,8 @@ export function OnlineLobbySheet({
       targetScore,
       isPrivate,
       mandatoryDoubleSix,
+      chatEnabled,
+      emotesEnabled,
       clubId: club.id,
       clubName: club.name,
     });
@@ -370,6 +376,46 @@ export function OnlineLobbySheet({
                   }`}
                 />
               </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div className="rounded-xl bg-[#0B110F] border border-white/10 px-3 py-2.5 flex items-center justify-between gap-2">
+                <span className="text-xs text-[#F2F0E8]">Chat en mesa</span>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={chatEnabled}
+                  onClick={() => setChatEnabled((prev) => !prev)}
+                  className={`relative w-11 h-6 rounded-full transition-colors shrink-0 cursor-pointer ${
+                    chatEnabled ? 'bg-[#D4AF37]' : 'bg-[#23332C]'
+                  }`}
+                >
+                  <span
+                    className={`block w-4 h-4 rounded-full bg-[#0B110F] transition-transform ${
+                      chatEnabled ? 'translate-x-6' : 'translate-x-1'
+                    }`}
+                  />
+                </button>
+              </div>
+
+              <div className="rounded-xl bg-[#0B110F] border border-white/10 px-3 py-2.5 flex items-center justify-between gap-2">
+                <span className="text-xs text-[#F2F0E8]">Emoticones</span>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={emotesEnabled}
+                  onClick={() => setEmotesEnabled((prev) => !prev)}
+                  className={`relative w-11 h-6 rounded-full transition-colors shrink-0 cursor-pointer ${
+                    emotesEnabled ? 'bg-[#D4AF37]' : 'bg-[#23332C]'
+                  }`}
+                >
+                  <span
+                    className={`block w-4 h-4 rounded-full bg-[#0B110F] transition-transform ${
+                      emotesEnabled ? 'translate-x-6' : 'translate-x-1'
+                    }`}
+                  />
+                </button>
+              </div>
             </div>
 
             <button

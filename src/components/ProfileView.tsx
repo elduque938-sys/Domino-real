@@ -282,6 +282,54 @@ export function ProfileView({
                   />
                 </button>
               </div>
+
+              <div className="py-3 flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-sm font-medium text-[#F2F0E8]">Chat de mesa</p>
+                  <p className="text-xs text-[#97A69F]">
+                    Permitir escribir y recibir mensajes durante la partida
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={preferences.chatEnabled}
+                  onClick={() => onTogglePreference('chatEnabled')}
+                  className={`relative w-12 h-7 rounded-full transition-colors shrink-0 cursor-pointer ${
+                    preferences.chatEnabled ? 'bg-[#D4AF37]' : 'bg-[#23332C]'
+                  }`}
+                >
+                  <span
+                    className={`block w-5 h-5 rounded-full bg-[#0B110F] transition-transform ${
+                      preferences.chatEnabled ? 'translate-x-6' : 'translate-x-1'
+                    }`}
+                  />
+                </button>
+              </div>
+
+              <div className="py-3 flex items-center justify-between gap-3">
+                <div>
+                  <p className="text-sm font-medium text-[#F2F0E8]">Emoticones divertidos</p>
+                  <p className="text-xs text-[#97A69F]">
+                    Mostrar y enviar emoticones a los otros jugadores
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={preferences.emotesEnabled}
+                  onClick={() => onTogglePreference('emotesEnabled')}
+                  className={`relative w-12 h-7 rounded-full transition-colors shrink-0 cursor-pointer ${
+                    preferences.emotesEnabled ? 'bg-[#D4AF37]' : 'bg-[#23332C]'
+                  }`}
+                >
+                  <span
+                    className={`block w-5 h-5 rounded-full bg-[#0B110F] transition-transform ${
+                      preferences.emotesEnabled ? 'translate-x-6' : 'translate-x-1'
+                    }`}
+                  />
+                </button>
+              </div>
             </div>
           </div>
 
