@@ -164,7 +164,6 @@ export default function App() {
         const code = roomCode.toUpperCase().trim();
         setOnlineLaunch({ action: 'join', code });
         triggerGameSplash('Entrando a la mesa invitada…');
-        window.history.replaceState({}, '', window.location.pathname);
       } else if (tournamentCode && tournamentCode.trim().length >= 4) {
         setBlitzOpen({
           open: true,

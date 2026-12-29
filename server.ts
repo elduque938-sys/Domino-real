@@ -836,6 +836,14 @@ async function startServer() {
         meta.roomCode = code;
         room.statusMessage = `${playerName.split(' ')[0]} se unió a la mesa`;
         broadcastRoom(room);
+        if (room.status === 'waiting') {
+          fillEmptySeatsWithBots(room);
+          room.teamScores = [0, 0];
+          room.individualScores = [0, 0, 0, 0];
+          room.matchWinner = null;
+          room.matchStatsRecorded = false;
+          startHand(room, 1, null);
+        }
         return;
       }
 

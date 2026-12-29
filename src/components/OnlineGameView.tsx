@@ -273,6 +273,18 @@ export function OnlineGameView({
             activeCodeRef.current = data.room.code;
             setRoom(data.room);
             setErrorMsg('');
+            if (launch.action === 'join') {
+              const params = new URLSearchParams(window.location.search);
+              if (params.has('sala')) {
+                params.delete('sala');
+                const search = params.toString();
+                window.history.replaceState(
+                  {},
+                  '',
+                  `${window.location.pathname}${search ? `?${search}` : ''}${window.location.hash}`
+                );
+              }
+            }
           } else if (data.type === 'room:emote' && typeof data.seat === 'number' && data.emoteId) {
             const lastLocal = lastLocalEmoteRef.current;
             if (
