@@ -18,6 +18,10 @@ export const GAME_EMOTES: GameEmote[] = [
   { id: 'seguro', emoji: '🤔', label: '¿Seguro?' },
   { id: 'toma', emoji: '🥳', label: '¡Toma!' },
   { id: 'buena', emoji: '🤝', label: 'Buena' },
+  { id: 'gallina', emoji: '🐔', label: 'Gallina' },
+  { id: 'pato', emoji: '🦆', label: 'Pato' },
+  { id: 'martillo', emoji: '🔨', label: 'Martillo' },
+  { id: 'guante', emoji: '🥊', label: 'Guante' },
 ];
 
 export function getEmoteById(id: string): GameEmote | undefined {

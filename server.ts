@@ -936,6 +936,10 @@ async function startServer() {
           'seguro',
           'toma',
           'buena',
+          'gallina',
+          'pato',
+          'martillo',
+          'guante',
         ]);
         const emoteId = String(msg.emoteId || '').trim();
         if (!allowed.has(emoteId)) return;

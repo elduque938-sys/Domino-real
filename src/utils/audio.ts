@@ -1115,6 +1115,101 @@ export function playEmoteSound(emoteId: string, enabled = true) {
         break;
       }
 
+      case 'gallina': {
+        // Two short, raspy clucks with a quick falling pitch.
+        playFilteredNoise(bus, bus.pinkNoise, 0, 0.12, 'bandpass', 2100, 750, 1.4, 0.2, 0.002, 0, 0.25, 0.3);
+        playGlottalVowel(bus, {
+          offset: 0.012,
+          duration: 0.13,
+          f0Start: 520,
+          f0End: 270,
+          vowelStart: 'e',
+          vowelEnd: 'a',
+          volume: 0.48,
+          breath: 0.35,
+          vibratoRate: 13,
+          vibratoDepth: 18,
+          reverbAmt: 0.2,
+        });
+        playFilteredNoise(bus, bus.pinkNoise, 0.18, 0.1, 'bandpass', 1900, 700, 1.3, 0.18, 0.002, 0, 0.24, 0.7);
+        playGlottalVowel(bus, {
+          offset: 0.19,
+          duration: 0.17,
+          f0Start: 470,
+          f0End: 220,
+          vowelStart: 'e',
+          vowelEnd: 'a',
+          volume: 0.5,
+          breath: 0.38,
+          vibratoRate: 12,
+          vibratoDepth: 16,
+          reverbAmt: 0.22,
+        });
+        break;
+      }
+
+      case 'pato': {
+        // Nasal quack with an airy attack and a descending, vowel-shaped call.
+        playFilteredNoise(bus, bus.pinkNoise, 0, 0.09, 'bandpass', 1700, 850, 1.1, 0.26, 0.003, 0, 0.28, 0.5);
+        playGlottalVowel(bus, {
+          offset: 0.018,
+          duration: 0.28,
+          f0Start: 390,
+          f0End: 190,
+          vowelStart: 'a',
+          vowelEnd: 'o',
+          volume: 0.56,
+          breath: 0.42,
+          vibratoRate: 10,
+          vibratoDepth: 24,
+          reverbAmt: 0.28,
+        });
+        playGlottalVowel(bus, {
+          offset: 0.25,
+          duration: 0.17,
+          f0Start: 330,
+          f0End: 165,
+          vowelStart: 'a',
+          vowelEnd: 'o',
+          volume: 0.42,
+          breath: 0.38,
+          vibratoRate: 11,
+          vibratoDepth: 20,
+          reverbAmt: 0.28,
+        });
+        break;
+      }
+
+      case 'martillo': {
+        // Heavy wooden hammer impact with a sharp click and a short low wooden ring.
+        playFilteredNoise(bus, bus.whiteNoise, 0, 0.025, 'highpass', 2100, null, 0.8, 0.3, 0.001, 0, 0.16, 0.8);
+        playWoodKnock(bus, 0.008, 145, 0, 0.62);
+        playWoodKnock(bus, 0.075, 92, 0.02, 0.24);
+        playFilteredNoise(bus, bus.brownNoise, 0.006, 0.12, 'lowpass', 360, 95, 0.7, 0.32, 0.002, 0, 0.22, 0.4);
+        break;
+      }
+
+      case 'guante': {
+        // Soft glove whoosh followed by a padded body-impact thump.
+        playFilteredNoise(bus, bus.whiteNoise, 0, 0.13, 'bandpass', 1200, 180, 0.8, 0.24, 0.035, -0.15, 0.18, 0.9);
+        playFilteredNoise(bus, bus.brownNoise, 0.11, 0.2, 'lowpass', 240, 65, 0.7, 0.46, 0.002, 0.1, 0.22, 0.35);
+        const { ctx } = bus;
+        const t0 = ctx.currentTime + 0.115;
+        const thud = ctx.createOscillator();
+        const thudGain = ctx.createGain();
+        thud.type = 'sine';
+        thud.frequency.setValueAtTime(115, t0);
+        thud.frequency.exponentialRampToValueAtTime(48, t0 + 0.16);
+        thudGain.gain.setValueAtTime(0.001, t0);
+        thudGain.gain.linearRampToValueAtTime(0.4, t0 + 0.006);
+        thudGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.2);
+        thud.connect(thudGain);
+        connectPanned(bus, thudGain, 0.05, 0.2);
+        thud.start(t0);
+        thud.stop(t0 + 0.22);
+        break;
+      }
+
       default: {
         playArcadeTone(bus, { type: 'square', freqStart: 987.77, offset: 0.0, duration: 0.075, cutoff: 3200, volume: 0.13 });
         playArcadeTone(bus, { type: 'square', freqStart: 1318.5, offset: 0.075, duration: 0.22, cutoff: 3600, volume: 0.13 });
